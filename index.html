@@ -991,6 +991,29 @@ body:not(.dark) .scroll-bottom-btn {
             bottom: 64px; /* Keep clear of the toolbar */
         }
 
+        /* Short confirmation after copying a message */
+        .copy-toast {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translate(-50%, 8px);
+            padding: 6px 14px;
+            border-radius: 16px;
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s, transform 0.15s;
+            z-index: 120;
+        }
+
+        .copy-toast.visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
         /* "Replying to" strip above the input */
         .reply-bar {
             display: flex;
@@ -2926,6 +2949,13 @@ if (qrLabel) {
         reply.setAttribute('aria-label', 'Reply');
         reply.innerHTML = '<i class="ph ph-arrow-bend-up-left"></i>';
         msgToolbar.appendChild(reply);
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.id = 'toolbarCopyBtn';
+        copy.title = 'Copy message';
+        copy.setAttribute('aria-label', 'Copy message');
+        copy.innerHTML = '<i class="ph ph-copy"></i>';
+        msgToolbar.appendChild(copy);
         const del = document.createElement('button');
         del.type = 'button';
         del.id = 'toolbarDeleteBtn';
@@ -2942,6 +2972,7 @@ if (qrLabel) {
         if (!entry || entry.msg.deleted) return;
         selectedMessageId = id;
         entry.el.classList.add('selected');
+        document.getElementById('toolbarCopyBtn').classList.toggle('hidden', !entry.msg.message); // Nothing to copy on an image-only message
         const del = document.getElementById('toolbarDeleteBtn');
         del.classList.toggle('hidden', !entry.msg.own);
         del.classList.remove('confirm');
@@ -3024,6 +3055,10 @@ if (qrLabel) {
             const entry = messagesById.get(id);
             clearSelection();
             if (entry) setPendingReply(entry.msg);
+        } else if (btn.id === 'toolbarCopyBtn') {
+            const entry = messagesById.get(id);
+            if (entry) copyMessageText(entry.msg.message);
+            clearSelection();
         } else if (btn.id === 'toolbarDeleteBtn') {
             if (!deleteArmed) {
                 // First tap arms the button, the second one deletes
@@ -3036,6 +3071,52 @@ if (qrLabel) {
             clearSelection();
         }
     });
+
+    // Copies a message's text; falls back to a hidden textarea + execCommand where the
+    // Clipboard API is unavailable (plain http, older WebViews)
+    let copyToastTimer = null;
+    function showCopyToast(text) {
+        let toast = document.getElementById('copyToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'copyToast';
+            toast.className = 'copy-toast';
+            toast.setAttribute('role', 'status');
+            messagesWrap.appendChild(toast);
+        }
+        toast.textContent = text;
+        toast.classList.add('visible');
+        clearTimeout(copyToastTimer);
+        copyToastTimer = setTimeout(() => toast.classList.remove('visible'), 1500);
+    }
+
+    function copyMessageText(text) {
+        if (!text) return;
+        const done = () => showCopyToast('Copied');
+        const fail = () => showCopyToast('Could not copy');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, () => legacyCopy(text) ? done() : fail());
+        } else {
+            legacyCopy(text) ? done() : fail();
+        }
+    }
+
+    function legacyCopy(text) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        } catch (e) {
+            return false;
+        }
+    }
 
     document.addEventListener('click', (e) => {
         if (selectedMessageId && !e.target.closest('.message, .msg-toolbar')) clearSelection();
