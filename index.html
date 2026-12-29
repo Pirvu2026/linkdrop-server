@@ -1513,6 +1513,211 @@ body:not(.dark) .scroll-bottom-btn {
             .chat-input-area .attach-btn { display: flex; }
         }
 
+        /* The file button shows everywhere (large files are as common on desktop as on phones) */
+        .chat-input-area .attach-btn.file-btn {
+            display: flex;
+        }
+
+        /* --- Sending large files through SynTransfer --- */
+        .file-sheet-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 900;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.15s ease-out;
+        }
+
+        @media (min-width: 601px) {
+            .file-sheet-backdrop { align-items: center; }
+        }
+
+        .file-sheet {
+            width: 100%;
+            max-width: 420px;
+            background: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+            color: var(--btn-outline-text);
+        }
+
+        .file-sheet h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0.6rem;
+        }
+
+        .file-sheet p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--footer-text);
+            margin-bottom: 0.9rem;
+        }
+
+        .file-sheet ol {
+            margin: 0 0 1rem 1.2rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .file-sheet ol li::marker {
+            color: var(--message-name);
+            font-weight: 700;
+        }
+
+        .file-sheet .file-sheet-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .file-sheet .file-sheet-actions .btn {
+            width: auto;
+            flex: 1;
+        }
+
+        .file-sheet .file-sheet-note {
+            margin-top: 0.8rem;
+            margin-bottom: 0;
+            font-size: 0.75rem;
+        }
+
+        /* Strip above the input when a SynTransfer link is ready to send */
+        .file-link-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+            background: var(--join-area-bg);
+            border: 1px solid var(--card-border);
+            border-left: 3px solid var(--message-name);
+            border-radius: 12px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .file-link-bar > i {
+            font-size: 22px;
+            color: var(--message-name);
+            flex-shrink: 0;
+        }
+
+        .file-link-bar .file-link-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .file-link-bar .file-link-text strong {
+            font-size: 0.85rem;
+            color: var(--btn-outline-text);
+        }
+
+        .file-link-bar .file-link-text span {
+            font-size: 0.75rem;
+            color: var(--footer-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-link-bar button {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .file-link-bar .file-link-send {
+            background: var(--btn-primary-bg);
+            color: white;
+            padding: 0 14px;
+            height: 36px;
+            font-size: 0.85rem;
+        }
+
+        .file-link-bar .file-link-cancel {
+            width: 36px;
+            height: 36px;
+            background: var(--leave-btn-bg);
+            color: var(--leave-btn-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* A SynTransfer link in a message renders as a file card */
+        .file-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.07);
+            text-decoration: none;
+            color: inherit;
+            max-width: 100%;
+        }
+
+        body.dark .file-card {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .file-card > i {
+            font-size: 26px;
+            color: var(--message-name);
+            flex-shrink: 0;
+        }
+
+        .file-card .file-card-text {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .file-card .file-card-text strong {
+            font-size: 0.9rem;
+        }
+
+        .file-card .file-card-text span {
+            font-size: 0.72rem;
+            opacity: 0.75;
+        }
+
+        .file-card .file-card-open {
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--message-name);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @media (hover: hover) {
+            .file-card:hover { filter: brightness(1.08); }
+        }
+
+        .file-card:focus-visible {
+            outline: 2px solid var(--message-name);
+            outline-offset: 2px;
+        }
+
         .hidden { display: none !important; }
 
         footer {
@@ -1872,7 +2077,18 @@ body:not(.dark) .scroll-bottom-btn {
                 </div>
                 <button id="cancelReplyBtn" type="button" title="Cancel reply" aria-label="Cancel reply"><i class="ph ph-x"></i></button>
             </div>
+            <!-- A SynTransfer link ready to be sent -->
+            <div id="fileLinkBar" class="file-link-bar hidden">
+                <i class="ph ph-paperclip"></i>
+                <div class="file-link-text">
+                    <strong>File link ready</strong>
+                    <span id="fileLinkUrl"></span>
+                </div>
+                <button id="sendFileLinkBtn" class="file-link-send" type="button">Send</button>
+                <button id="cancelFileLinkBtn" class="file-link-cancel" type="button" title="Discard" aria-label="Discard file link"><i class="ph ph-x"></i></button>
+            </div>
             <div class="chat-input-area">
+                <button id="attachFileBtn" class="attach-btn file-btn" type="button" title="Send a file (up to 5 GB)" aria-label="Send a file"><i class="ph ph-paperclip"></i></button>
                 <button id="attachImageBtn" class="attach-btn" type="button" title="Send an image" aria-label="Send an image"><i class="ph ph-image"></i></button>
                 <textarea id="messageInput" placeholder="Message..." autocomplete="off" enterkeyhint="send" rows="1"></textarea>
                 <button id="sendMsgBtn" aria-label="Send"><span class="send-text">Send</span><i class="ph ph-paper-plane-right send-icon"></i></button>
@@ -1888,6 +2104,23 @@ body:not(.dark) .scroll-bottom-btn {
 <!-- Full-size image viewer (click anywhere or press Esc to close) -->
 <div id="imageLightbox" class="image-lightbox hidden">
     <img id="lightboxImg" alt="Full size image">
+</div>
+
+<!-- How to send a large file (goes through SynTransfer, which needs no account) -->
+<div id="fileSheetBackdrop" class="file-sheet-backdrop hidden">
+    <div class="file-sheet" role="dialog" aria-modal="true" aria-labelledby="fileSheetTitle">
+        <h2 id="fileSheetTitle"><i class="ph ph-paperclip"></i> Send a file</h2>
+        <p>Files up to 5 GB go through SynTransfer, a free transfer service that needs no account. Your file is encrypted in the browser before it is uploaded.</p>
+        <ol>
+            <li>Upload the file on SynTransfer and copy the link it gives you.</li>
+            <li>Come back here: the link is picked up from your clipboard, or paste it into the message box.</li>
+        </ol>
+        <div class="file-sheet-actions">
+            <button class="btn" id="fileSheetCancelBtn" type="button">Cancel</button>
+            <button class="btn btn-primary" id="fileSheetOpenBtn" type="button"><i class="ph ph-arrow-square-out"></i> Open SynTransfer</button>
+        </div>
+        <p class="file-sheet-note">Links stay valid for 3 days. SynTransfer is an independent service (syntransfer.ro).</p>
+    </div>
 </div>
 
 <script>
@@ -2001,6 +2234,14 @@ body:not(.dark) .scroll-bottom-btn {
     const toggleQrBtn = document.getElementById('toggleQrBtn');
     const toggleQrText = document.getElementById('toggleQrText');
     const attachImageBtn = document.getElementById('attachImageBtn');
+    const attachFileBtn = document.getElementById('attachFileBtn');
+    const fileSheetBackdrop = document.getElementById('fileSheetBackdrop');
+    const fileSheetOpenBtn = document.getElementById('fileSheetOpenBtn');
+    const fileSheetCancelBtn = document.getElementById('fileSheetCancelBtn');
+    const fileLinkBar = document.getElementById('fileLinkBar');
+    const fileLinkUrl = document.getElementById('fileLinkUrl');
+    const sendFileLinkBtn = document.getElementById('sendFileLinkBtn');
+    const cancelFileLinkBtn = document.getElementById('cancelFileLinkBtn');
     const imageFileInput = document.getElementById('imageFileInput');
     const roomHeader = document.getElementById('roomHeader');
     const roomBar = document.getElementById('roomBar');
@@ -2222,10 +2463,20 @@ scrollBottomBtn.addEventListener('click', () => {
             body.appendChild(note);
         }
         if (msg.message) {
-            const text = document.createElement('div');
-            text.className = 'msg-text';
-            text.innerHTML = linkify(escapeHtml(msg.message));
-            body.appendChild(text);
+            // SynTransfer links become file cards; whatever text surrounds them is shown as usual
+            const fileLinks = extractFileLinks(msg.message);
+            let rest = msg.message;
+            fileLinks.forEach((link) => {
+                body.appendChild(buildFileCard(link));
+                rest = rest.split(link).join(' ');
+            });
+            rest = rest.replace(/\s{2,}/g, ' ').trim();
+            if (rest) {
+                const text = document.createElement('div');
+                text.className = 'msg-text';
+                text.innerHTML = linkify(escapeHtml(rest));
+                body.appendChild(text);
+            }
         }
         renderReactions(div, msg);
     }
@@ -2319,6 +2570,9 @@ scrollBottomBtn.addEventListener('click', () => {
         clearMessages();
         clearPendingImage();
         clearPendingReply();
+        clearPendingFileLink();
+        awaitingFileLink = false;
+        closeFileSheet();
         closeMemberPopover();
         roomMembers = [];
         joinError.classList.add('hidden');
@@ -2581,12 +2835,159 @@ if (qrLabel) {
 
     lightbox.addEventListener('click', closeLightbox);
 
+    // ===== Large files via SynTransfer (no account, up to 5 GB, links valid 3 days) =====
+    // SynTransfer has an API, but it needs a paid plan and a server-side key shared by everyone,
+    // so JoshChat hands the upload to their site and carries the resulting link instead.
+    const SYNTRANSFER_URL = 'https://www.syntransfer.ro/';
+    // A download link: syntransfer.ro host, a path, and (in E2EE mode) the key in the fragment
+    const SYNTRANSFER_LINK = /https?:\/\/(?:[a-z0-9-]+\.)*syntransfer\.ro\/[^\s<>"']*/gi;
+
+    let pendingFileLink = null;
+    let awaitingFileLink = false; // Set when SynTransfer was opened from here, so the clipboard is checked on return
+    let lastOfferedFileLink = null;
+
+    function extractFileLinks(text) {
+        const out = [];
+        const seen = new Set();
+        (text.match(SYNTRANSFER_LINK) || []).forEach((raw) => {
+            const link = raw.replace(/[.,;:!?)]+$/, ''); // Trailing punctuation belongs to the sentence
+            if (!isSynTransferDownloadLink(link) || seen.has(link)) return;
+            seen.add(link);
+            out.push(link);
+        });
+        return out;
+    }
+
+    // Only real transfer links become cards: the home page or docs pages stay ordinary links
+    function isSynTransferDownloadLink(link) {
+        try {
+            const u = new URL(link);
+            if (!/(^|\.)syntransfer\.ro$/i.test(u.hostname)) return false;
+            const path = u.pathname.replace(/\/+$/, '');
+            if (!path || /^\/(api-docs|pricing|features|contact|terms|privacy|login|register|synnote|p2p)(\.php)?$/i.test(path)) return false;
+            return path.length > 1 || u.search.length > 1 || u.hash.length > 1;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function buildFileCard(link) {
+        const a = document.createElement('a');
+        a.className = 'file-card';
+        a.href = link;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.title = link;
+        const icon = document.createElement('i');
+        icon.className = 'ph ph-file-arrow-down';
+        const textWrap = document.createElement('div');
+        textWrap.className = 'file-card-text';
+        const title = document.createElement('strong');
+        title.textContent = 'Shared file';
+        const sub = document.createElement('span');
+        sub.textContent = 'via SynTransfer · available for 3 days';
+        textWrap.appendChild(title);
+        textWrap.appendChild(sub);
+        const open = document.createElement('span');
+        open.className = 'file-card-open';
+        open.innerHTML = 'Open <i class="ph ph-arrow-square-out"></i>';
+        a.appendChild(icon);
+        a.appendChild(textWrap);
+        a.appendChild(open);
+        return a;
+    }
+
+    function openFileSheet() {
+        if (!currentRoomId) return;
+        fileSheetBackdrop.classList.remove('hidden');
+        fileSheetOpenBtn.focus();
+    }
+
+    function closeFileSheet() {
+        fileSheetBackdrop.classList.add('hidden');
+    }
+
+    attachFileBtn.addEventListener('click', openFileSheet);
+    fileSheetCancelBtn.addEventListener('click', closeFileSheet);
+    fileSheetBackdrop.addEventListener('click', (e) => { if (e.target === fileSheetBackdrop) closeFileSheet(); });
+
+    fileSheetOpenBtn.addEventListener('click', () => {
+        awaitingFileLink = true;
+        lastOfferedFileLink = null;
+        closeFileSheet();
+        window.open(SYNTRANSFER_URL, '_blank', 'noopener');
+        msgInput.placeholder = 'Paste the SynTransfer link here when you are back...';
+    });
+
+    function setPendingFileLink(link) {
+        pendingFileLink = link;
+        fileLinkUrl.textContent = link.replace(/^https?:\/\//, '');
+        fileLinkBar.classList.remove('hidden');
+        awaitingFileLink = false;
+        if (!pendingImage) msgInput.placeholder = 'Add a note (optional)...';
+    }
+
+    function clearPendingFileLink() {
+        pendingFileLink = null;
+        fileLinkBar.classList.add('hidden');
+        if (!pendingImage) msgInput.placeholder = 'Message...';
+    }
+
+    function sendPendingFileLink() {
+        if (!pendingFileLink || !currentRoomId) return;
+        const note = msgInput.value.trim();
+        const link = pendingFileLink;
+        clearPendingFileLink();
+        msgInput.value = note ? `${note} ${link}` : link;
+        sendMessage();
+    }
+
+    sendFileLinkBtn.addEventListener('click', sendPendingFileLink);
+    cancelFileLinkBtn.addEventListener('click', () => {
+        clearPendingFileLink();
+        msgInput.focus();
+    });
+
+    // A SynTransfer link pasted into the message box is lifted into the bar, so it can be sent
+    // with one tap and shows what it is
+    msgInput.addEventListener('paste', (e) => {
+        if (!currentRoomId || !e.clipboardData) return;
+        const text = e.clipboardData.getData('text') || '';
+        const links = extractFileLinks(text);
+        if (links.length !== 1 || text.trim() !== links[0]) return; // Only when the paste is just the link
+        e.preventDefault();
+        setPendingFileLink(links[0]);
+    });
+
+    // Coming back from SynTransfer: offer the link from the clipboard (only right after the user
+    // returns to this tab, only while a transfer was started from here, and only if the browser
+    // lets the page read the clipboard without a prompt it would refuse)
+    async function checkClipboardForFileLink() {
+        if (!awaitingFileLink || !currentRoomId || pendingFileLink) return;
+        if (!navigator.clipboard || !navigator.clipboard.readText) return;
+        let text = '';
+        try {
+            text = await navigator.clipboard.readText();
+        } catch (e) {
+            return; // Permission denied or not focused: the user can still paste by hand
+        }
+        const links = extractFileLinks(text || '');
+        if (links.length !== 1 || links[0] === lastOfferedFileLink) return;
+        lastOfferedFileLink = links[0];
+        setPendingFileLink(links[0]);
+    }
+
+    window.addEventListener('focus', () => { setTimeout(checkClipboardForFileLink, 150); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkClipboardForFileLink, 150); });
+
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (!lightbox.classList.contains('hidden')) closeLightbox();
+        else if (!fileSheetBackdrop.classList.contains('hidden')) closeFileSheet();
         else if (memberPopoverOpen) closeMemberPopover();
         else if (selectedMessageId) clearSelection();
         else if (pendingReply) clearPendingReply();
+        else if (pendingFileLink) clearPendingFileLink();
         else if (pendingImage) clearPendingImage();
     });
 
@@ -3676,7 +4077,7 @@ socket.on('join_result', (data) => {
         socket.emit('join_room', { roomId: rid });
     });
     
-    sendBtn.addEventListener('click', sendMessage);
+    sendBtn.addEventListener('click', () => { if (pendingFileLink) sendPendingFileLink(); else sendMessage(); });
     // On touch devices a tap on Send would blur the input (closing the keyboard) only for
     // sendMessage() to focus it again: keep the focus where it is so the keyboard stays put
     sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -3684,7 +4085,7 @@ socket.on('join_result', (data) => {
     msgInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
             e.preventDefault();
-            sendMessage();
+            if (pendingFileLink) sendPendingFileLink(); else sendMessage();
         }
     });
     leaveBtn.addEventListener('click', leaveRoomByChoice);
